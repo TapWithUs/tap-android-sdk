@@ -15,8 +15,12 @@ final class MouseEvents {
         void mouseEventsAction(MouseEventsAction action);
     }
 
+    static final long HOLD_RELEASE_MS = 150;
+
     private XRGestureState prevGesture = XRGestureState.NONE;
     private int gestureDuration;
+    private boolean holdReleasePending;
+    private long idleStartedNs;
     private final FixedWindow<double[]> directionAggregator = new FixedWindow<>(20);
     private final FixedWindow<Double> motionAggregator = new FixedWindow<>(10);
     private double vy;
@@ -26,6 +30,9 @@ final class MouseEvents {
 
     void resetGestures() {
         prevGesture = XRGestureState.NONE;
+        holdReleasePending = false;
+        idleStartedNs = 0;
+        gestureDuration = 0;
     }
 
     void putCursor(int vx, int vy) {
@@ -39,11 +46,24 @@ final class MouseEvents {
         if (state == null) {
             return;
         }
+        if (state == XRGestureState.NONE && prevGesture != XRGestureState.NONE) {
+            long now = System.nanoTime();
+            if (!holdReleasePending) {
+                holdReleasePending = true;
+                idleStartedNs = now;
+            }
+            if ((now - idleStartedNs) / 1_000_000L < HOLD_RELEASE_MS) {
+                return;
+            }
+            dispatchAction(MouseEventsAction.release());
+            prevGesture = XRGestureState.NONE;
+            gestureDuration = 0;
+            holdReleasePending = false;
+            return;
+        }
+        holdReleasePending = false;
         gestureDuration = gestureDuration + 1;
         if (prevGesture != state) {
-            if (state == XRGestureState.NONE) {
-                dispatchAction(MouseEventsAction.release());
-            }
             if (prevGesture == XRGestureState.NONE || state == XRGestureState.NONE) {
                 gestureDuration = 0;
                 prevGesture = state;

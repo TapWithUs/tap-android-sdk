@@ -39,7 +39,7 @@ sdk.registerTapListener(listener);                // 2. register before events a
 
 The Android SDK delivers **raw** gesture detections from the sensor on `onAirMouseInputReceived`. Decode framed-protocol codes with `UnifiedAirGesture.fromCode(...)` (100–114): swipes, pinches `AB`/`AC`/`AD`/`AE`, fist, and `_HOLD` variants. Gate on `sdk.isV2Tap(id)` before that decode — codes 100–102 also exist on classic TapXR packets.
 
-The SDK also emits a **processed** air-gesture stream on `onXRAirGestureReceived` (`com.tapwithus.sdk.xr.XRAirGesture`): per-finger click, drag, drop, fist begin/end, and swipe. The SDK debounce-filters the raw stream and latches holds automatically. Prefer this callback for UI actions. The raw callback still fires for the same packets.
+The SDK also emits a **processed** air-gesture stream on `onXRAirGestureReceived` (`com.tapwithus.sdk.xr.XRAirGesture`): per-finger click, drag, drop, fist begin/end, and swipe. The SDK debounce-filters the raw stream and latches holds automatically. A latched hold is released only after 150 ms of consecutive idle. Processed swipes are at least 300 ms apart. Prefer this callback for UI actions. The raw callback still fires for the same packets.
 
 ## Callbacks
 
@@ -98,6 +98,6 @@ Skill files live in `plugins/tap-android-sdk/skills/<name>/SKILL.md` in the SDK 
 Only for work on the SDK itself (not for apps that use it):
 
 - Unit tests: `./gradlew :tap-android-sdk:test` (requires the Android SDK).
-- When the public API changes, update the matching skill in `plugins/tap-android-sdk/skills/` and this file.
+- When the public API or the processed-gesture filter changes, update the matching skill in `plugins/tap-android-sdk/skills/` and this file.
 - Do not invent BLE UUIDs or enum values. Framed-protocol frame layout is covered by `TapV2EncoderTest`.
 - `.cursor/skills/` and `.claude/skills/` in this repository are symlinks into `plugins/tap-android-sdk/skills/`. Run `./install-skills.sh` in an app project. Running it in this checkout copies over those links.

@@ -52,7 +52,7 @@ Add a keyboard or button fallback (volume keys, on-screen buttons) so the screen
 
 ## Air gestures
 
-The SDK filters air-gesture packets automatically. Prefer `onXRAirGestureReceived` for click, drag, drop, fist, and swipe UI. Load `tap-android-vision-models` for the full mapping.
+The SDK filters air-gesture packets automatically. Prefer `onXRAirGestureReceived` for click, drag, drop, fist, and swipe UI. A latched hold is released only after 150 ms of consecutive idle. Processed swipes are at least 300 ms apart. Load `tap-android-vision-models` for the full mapping.
 
 ```java
 @Override
