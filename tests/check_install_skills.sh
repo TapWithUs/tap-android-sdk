@@ -63,4 +63,9 @@ fi
 mkdir -p "$work/classes"
 javac -d "$work/classes" @"$work/java-sources.txt"
 
+javac -d "$work/classes" \
+  "$SRC_SKILLS/tap-android-knob/java/KnobTracker.java" \
+  "$ROOT/tests/KnobTrackerTest.java"
+java -cp "$work/classes" com.tapwithus.tapsdk.sample.KnobTrackerTest
+
 echo "Installer check passed."

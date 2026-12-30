@@ -20,7 +20,7 @@ The same calls work from Kotlin. Names below are the Java API.
 
 ## 1. Ask the user (once)
 
-- Which device: Tap Strap, Tap Strap 2, or TapXR? (TapBand uses the same API as TapXR and is coming soon.)
+- Which device: Tap Strap, Tap Strap 2, TapXR, TapBand, TapWB, or TapClip? (TapBand uses the same API as TapXR and is coming soon. TapWB and TapClip use the same framed-protocol API.)
 - Android version (Android 12+ needs runtime Bluetooth permissions)?
 - Is the Tap turned on, charged, and paired in Android Bluetooth settings?
 - Is the firmware up to date (update it in the Tap Manager app)?
@@ -134,7 +134,7 @@ class TapActivity : AppCompatActivity() {
 
 - Callbacks run on the Bluetooth stack's thread, not necessarily the main thread. Do not touch Views directly. Post to `new Handler(Looper.getMainLooper())` or `runOnUiThread`.
 - Keep the callback short. Do not block.
-- `sdk.vibrate(id, new int[]{100, 100, 100})` gives haptic feedback (10–2500 ms per value, up to 18 values).
+- `sdk.vibrate(id, new int[]{100})` gives haptic feedback (10–2500 ms per value, up to 18 values). Read the Haptics section in `tap-android-build-an-app`, and get the human's approval for the haptics plan before wiring it in. Propose a single 100 ms vibration when the app is first ready. Show reconnects on screen without vibrating.
 - `sdk.getCachedTap(id)` reads name, battery, firmware, and hardware version after the SDK has cached them (`onTapChanged` fires when cache fields update).
 
 ## Troubleshooting
@@ -156,4 +156,5 @@ Debug logging: `sdk.enableDebug()` and watch Logcat.
 
 - API listing: the `tap-android-sdk` skill (`reference.md`)
 - Working example in this repo: `app/src/main/java/com/tapwithus/tapsdk/MainActivity.java`
-- Next skills: `tap-android-tapping`, `tap-android-vision-models`, `tap-android-imu-motion`, `tap-android-raw-sensors`, `tap-android-knob`, `tap-android-dpad`, `tap-android-build-an-app`
+- Next skills: `tap-android-tapping`, `tap-android-vision-models`, `tap-android-imu-motion`, `tap-android-raw-sensors`, `tap-android-knob`, `tap-android-dpad`, `tap-android-standby`, `tap-android-build-an-app`
+- Standby on the framed protocol: `tap-android-standby`

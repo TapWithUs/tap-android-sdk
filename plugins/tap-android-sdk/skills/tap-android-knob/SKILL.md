@@ -15,12 +15,12 @@ Needs the framed protocol (`sdk.isV2Tap(id)`): air-gesture holds and IMU roll. C
 
 TapBand uses the same BLE API as TapXR and is coming soon: https://www.tapwithus.com/tapband-waitlist/. Current TapXR developer firmware includes pinch-with-hold in the full gesture set.
 
-You can drive the tracker from raw `UnifiedAirGesture` codes (same detections every Tap SDK sees) or from processed `XRAirGesture` (`DRAG_*` / `DROP`). The template below takes raw codes.
+You can drive the tracker from raw `UnifiedAirGesture` codes on `onAirMouseInputReceived` or from processed `XRAirGesture` (`DRAG_*` / `DROP`). The template below takes raw codes. The raw callback still fires for the same packets as `onXRAirGestureReceived`.
 
 ## How it works
 
 1. The user holds a pinch: `AB_HOLD`..`AE_HOLD` (codes 110–113). That **grabs** a knob. Each pinch is a separate knob, so one hand controls 4 values.
-2. While the pinch is held, wrist **roll** from `onImuMotionInputReceived` turns the knob. The roll at grab time is the reference. Every `stepDeg` of roll away from it is one step.
+2. While the pinch is held, wrist **roll** from `onImuMotionInputReceived` turns the knob. The roll at grab time is the reference. Every `stepDeg` of roll away from it is one step. Clockwise rotation is a negative change in the roll angle. Counterclockwise rotation is a positive change in the roll angle. This applies to both left and right hands. By default, clockwise increases the value and counterclockwise decreases it, as with volume or brightness.
 3. The user relaxes the hand. After `releaseAfter` consecutive `NONE` (100) packets, the knob is **released**. Waiting for several packets stops one noisy packet from dropping the grab.
 
 ## Use the template
@@ -28,8 +28,9 @@ You can drive the tracker from raw `UnifiedAirGesture` codes (same detections ev
 Copy [java/KnobTracker.java](java/KnobTracker.java) into the app (package `com.tapwithus.tapsdk.sample`; change it if your app uses another package). It has no Android or SDK imports.
 
 - `onGesture(code)` returns `"start"`, `"release"`, or null.
-- `onRoll(roll)` returns signed int steps (0 when idle).
+- `onRoll(roll)` returns signed int steps (0 when idle). Add the returned steps to the value. With the default `clockwiseIncreases = true`, clockwise returns positive steps.
 - `active` is the knob index 0–3 (AB, AC, AD, AE), or null.
+- `clockwiseIncreases` defaults to true. Set it to false so that clockwise decreases the value and counterclockwise increases it.
 
 Required device setup, from `onTapConnected` when `sdk.isV2Tap(id)`:
 
@@ -45,7 +46,7 @@ sdk.setFeature(id, DeviceFeature.IMU_MOTION_DATA, true);
 Wiring (callbacks may be off the main thread; update Views on the main thread):
 
 ```java
-KnobTracker knob = new KnobTracker(2.0, 4);
+KnobTracker knob = new KnobTracker(2.0, 4); // clockwiseIncreases defaults to true
 int[] values = {50, 50, 50, 50};
 
 void onAir(AirMousePacket data) {
@@ -53,7 +54,7 @@ void onAir(AirMousePacket data) {
     if (gesture == null) return;
     String event = knob.onGesture(gesture.getCode());
     if ("start".equals(event)) {
-        sdk.vibrate(id, new int[]{40});
+        sdk.vibrate(id, new int[]{100});
     }
 }
 
@@ -66,17 +67,20 @@ void onMotion(ImuMotionPacket packet) {
 }
 ```
 
+Read the Haptics section in `tap-android-build-an-app`, and get the human's approval for the haptics plan before wiring it in. The snippet shows one 100 ms vibration on grab. Do not wire that vibration until the human approves the plan.
+
 If `isV2Tap` is false, the connected device is on classic firmware (no IMU roll on this callback). Use tap combos (`tap-android-tapping`) or ask the user to update TapXR firmware in Tap Manager. Do not fake roll from classic `MousePacket` dx/dy.
 
 ## Tuning
 
 | Setting | Default | Effect |
 |---------|---------|--------|
-| `stepDeg` | 1 (template example uses 2) | Degrees of roll per step. Larger = slower. 1–2 for fine values, 5–10 for menu items. |
+| `stepDeg` | 2 | Degrees of roll per step. Larger = slower. 1–2 for fine values, 5–10 for menu items. |
 | `releaseAfter` | 4 | `NONE` packets before release. Raise it if the knob drops while still pinching. |
+| `clockwiseIncreases` | true | Clockwise increases the value. Set false to reverse. |
 
-- If the direction feels inverted, use `-steps`.
-- Buzz once on grab (`vibrate(id, new int[]{40})`). Do not buzz on every step.
+- Clockwise rotation is a negative change in the roll angle. Counterclockwise rotation is a positive change in the roll angle. This applies to both left and right hands. By default, clockwise increases the value and counterclockwise decreases it, as with volume or brightness. To reverse this, set the knob so that clockwise decreases the value and counterclockwise increases it (`clockwiseIncreases = false`).
+- One 100 ms vibration on grab. No ticks on turns or steps.
 - Clamp values.
 - Roll wraps at ±180. `KnobTracker.wrapDegrees` handles the crossing.
 
@@ -85,4 +89,4 @@ If `isV2Tap` is false, the connected device is on classic firmware (no IMU roll 
 - Four properties of one object: AB = size, AC = brightness, AD = opacity, AE = roundness.
 - Scroll a list: one step = one item, with `stepDeg = 8`.
 
-See also `tap-android-dpad` and `tap-android-vision-models`.
+See also `tap-android-dpad`, `tap-android-vision-models`, and `tap-android-standby`.

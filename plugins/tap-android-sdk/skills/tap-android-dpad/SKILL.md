@@ -16,7 +16,7 @@ Needs the framed protocol (`sdk.isV2Tap(id)`): air gestures and IMU motion. This
 
 TapBand uses the same BLE API as TapXR and is coming soon: https://www.tapwithus.com/tapband-waitlist/. Current TapXR developer firmware includes swipes, pinches with hold, and fist with hold.
 
-The template consumes **raw** `UnifiedAirGesture` codes (the detections every Tap SDK sees). On Android you can also listen to processed `onXRAirGestureReceived` (`SWIPE_*`, `CLICK_*`, `DRAG_*`, `DROP`, `FIST_BEGIN` / `FIST_END`) for UI that does not need the 1 s rotate-vs-drag lock.
+The template consumes **raw** `UnifiedAirGesture` codes from `onAirMouseInputReceived`. You can also listen to processed `onXRAirGestureReceived` (`SWIPE_*`, `CLICK_*`, `DRAG_*`, `DROP`, `FIST_BEGIN` / `FIST_END`) for UI that does not need the 1 s rotate-vs-drag lock. The raw callback still fires for the same packets.
 
 ## Interaction
 
@@ -60,8 +60,8 @@ void onAir(String id, AirMousePacket data) {
     UnifiedAirGesture gesture = UnifiedAirGesture.fromCode(data.gesture.getInt());
     if (gesture == null) return;
     for (DpadStateMachine.Event event : dpad.onGesture(gesture.getCode(), System.nanoTime())) {
-        if ("hold".equals(event.kind) || "mode".equals(event.kind) || "pinch".equals(event.kind)) {
-            sdk.vibrate(id, new int[]{40});
+        if ("hold".equals(event.kind) || "pinch".equals(event.kind)) {
+            sdk.vibrate(id, new int[]{100});
         }
         apply(event);
     }
@@ -73,6 +73,8 @@ void onMotion(ImuMotionPacket packet) {
     }
 }
 ```
+
+Read the Haptics section in `tap-android-build-an-app`, and get the human's approval for the haptics plan before wiring it in. Propose one 100 ms vibration when a pinch or hold is registered. Do not vibrate a second time on mode lock, and do not vibrate during dragging or rotating. Also propose swipes if the user needs feedback for navigation. Do not wire the snippet vibration until the human approves the plan.
 
 If `isV2Tap` is false, the connected device is on classic firmware. Offer tap combos (`tap-android-tapping`) instead of this recipe.
 
@@ -95,4 +97,4 @@ If `isV2Tap` is false, the connected device is on classic firmware. Offer tap co
 - In-app grid: swipes move focus, pinch AB = OK, pinch AC = back, fist = close.
 - Photo viewer: swipes = next / previous, hold + twist = rotate, hold + drag = pan.
 
-See also `tap-android-knob` and `tap-android-vision-models`.
+See also `tap-android-knob`, `tap-android-vision-models`, and `tap-android-standby`.

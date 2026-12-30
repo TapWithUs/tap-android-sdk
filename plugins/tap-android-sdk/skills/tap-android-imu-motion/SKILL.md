@@ -87,6 +87,10 @@ void onMotion(int dx, int dy) {
 
 If a direction is inverted on the user's device, flip the sign. Ask the user to test and tell you.
 
+Do not vibrate during continuous motion. If the app later adds haptics, read the Haptics section in `tap-android-build-an-app`, and get the human's approval for the haptics plan before wiring it in.
+
+Standby on the framed protocol: `tap-android-standby`. Ignore motion-driven UI while the device is in standby if the app needs that.
+
 ## Docs in this repo
 
 - `ImuMotionPacket` and `MousePacket`: `tap-android-sdk` skill, `reference.md`

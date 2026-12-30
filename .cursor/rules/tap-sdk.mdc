@@ -13,7 +13,9 @@ When the user wants to build an Android app with a Tap device, read `.cursor/ski
 - TapBand uses the same BLE API as TapXR. TapBand is coming soon (not for sale): https://www.tapwithus.com/tapband-waitlist/
 - Current TapXR developer firmware reports the full gesture set (taps, thumb swipes, pinches with hold, fist with hold). Do not say TapXR supports a subset.
 - Classic protocol: Controller mode is applied on connect while resumed. Framed protocol: also call `startXRTappingState` or `startXRAirMouseState` so a vision model is selected.
-- Raw gesture detections arrive on `onAirMouseInputReceived`. Prefer `onXRAirGestureReceived` for processed click / drag / drop / fist / swipe.
+- Raw gesture detections arrive on `onAirMouseInputReceived`. Prefer `onXRAirGestureReceived` for processed click / drag / drop / fist / swipe. The SDK filters these events automatically. The raw callback still fires for the same packets.
 - Callbacks may run off the main thread. Keep them short and post UI work to the main thread.
-- Knob and D-Pad recipes need the framed protocol (`tap-android-knob`, `tap-android-dpad`).
+- Knob and D-Pad recipes need the framed protocol (`tap-android-knob`, `tap-android-dpad`). Clockwise roll is negative. KnobTracker defaults to clockwise increasing the value, with a 2° step.
+- Standby on the framed protocol: `tap-android-standby`. Keep the feature name `STANDBY_GESTURE_DETECTION`. On wake the device restores its settings.
+- Before wiring vibrations, read the Haptics section in `tap-android-build-an-app` and get the human's approval for the haptics plan. All devices use a 100 ms single haptic. Do not add opt-in flags for individual haptics.
 - Do not invent APIs or enum values. Test with the real device.

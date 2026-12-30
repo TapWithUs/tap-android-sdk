@@ -32,7 +32,9 @@ public final class GesturePostprocessor {
     private static final Set<String> HOLDS = new HashSet<>(Arrays.asList(
             "AB_HOLD", "AC_HOLD", "AD_HOLD", "AE_HOLD", "FIST_HOLD"));
     private static final double WINDOW_MS = 300.0;
-    private static final double COOLDOWN_MS = 200.0;
+    static final long COOLDOWN_MS = 200;
+    static final long HOLD_RELEASE_MS = 100;
+    static final long SWIPE_LOCKOUT_MS = 300;
     private static final int NONE = 100;
 
     static {
@@ -73,6 +75,10 @@ public final class GesturePostprocessor {
     private Integer holdLabel;
     private double lastFiredAt;
     private int previousOutputIndex;
+    private boolean holdReleasePending;
+    private double idleStartedAt;
+    private boolean swipeEmitted;
+    private double lastSwipeAt;
 
     public GesturePostprocessor(boolean holdDebounce, boolean aggregatedDoubles) {
         this.holdDebounce = holdDebounce;
@@ -133,18 +139,34 @@ public final class GesturePostprocessor {
         appendHistory(classIndex);
 
         final int out;
+        boolean idle = classIndex == NONE || knownName == null;
         if (HOLDS.contains(name) && (!holdActive || (holdLabel != null && classIndex == holdLabel))) {
             holdActive = true;
             holdLabel = classIndex;
+            holdReleasePending = false;
             out = classIndex;
         } else if (holdActive) {
-            if (classIndex == NONE) {
-                holdActive = false;
-                lastFiredAt = now;
-                out = NONE;
+            if (idle) {
+                if (!holdReleasePending) {
+                    holdReleasePending = true;
+                    idleStartedAt = now;
+                }
+                if (elapsedMs(now, idleStartedAt) >= HOLD_RELEASE_MS) {
+                    holdActive = false;
+                    holdReleasePending = false;
+                    holdLabel = null;
+                    lastFiredAt = now;
+                    out = NONE;
+                } else {
+                    out = holdLabel != null ? holdLabel : NONE;
+                }
             } else {
+                holdReleasePending = false;
                 out = holdLabel != null ? holdLabel : NONE;
             }
+        } else if (isSwipe(classIndex)) {
+            // Swipe lockout replaces idle-gating for swipes.
+            out = classIndex;
         } else if (prev != NONE && classIndex != NONE) {
             out = NONE;
         } else {
@@ -180,14 +202,29 @@ public final class GesturePostprocessor {
             pendingReleased = true;
         }
 
-        if ((now - lastFiredAt) * 1000 < COOLDOWN_MS) {
+        if (elapsedMs(now, lastFiredAt) < COOLDOWN_MS) {
             return NONE;
+        }
+        if (isSwipe(fin)) {
+            if (swipeEmitted && elapsedMs(now, lastSwipeAt) < SWIPE_LOCKOUT_MS) {
+                return NONE;
+            }
+            swipeEmitted = true;
+            lastSwipeAt = now;
         }
         String outName = IDX_LBL.containsKey(fin) ? IDX_LBL.get(fin) : "NONE";
         if (!HOLDS.contains(outName) && !"NONE".equals(outName)) {
             lastFiredAt = now;
         }
         return fin;
+    }
+
+    private static boolean isSwipe(int classIndex) {
+        return classIndex >= 101 && classIndex <= 104;
+    }
+
+    private static double elapsedMs(double now, double then) {
+        return (now - then) * 1000.0;
     }
 
     private void appendHistory(int classIndex) {
