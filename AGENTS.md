@@ -39,7 +39,7 @@ sdk.registerTapListener(listener);                // 2. register before events a
 
 The Android SDK delivers **raw** gesture detections from the sensor on `onAirMouseInputReceived`. Decode framed-protocol codes with `UnifiedAirGesture.fromCode(...)` (100–114): swipes, pinches `AB`/`AC`/`AD`/`AE`, fist, and `_HOLD` variants. Gate on `sdk.isV2Tap(id)` before that decode — codes 100–102 also exist on classic TapXR packets.
 
-The SDK also emits a **processed** air-gesture stream on `onXRAirGestureReceived` (`com.tapwithus.sdk.xr.XRAirGesture`): per-finger click, drag, drop, fist begin/end, and swipe. The SDK debounce-filters the raw stream and latches holds automatically. A latched hold is released only after 150 ms of consecutive idle. Processed swipes are at least 300 ms apart. Prefer this callback for UI actions. The raw callback still fires for the same packets.
+The SDK also emits a **processed** air-gesture stream on `onXRAirGestureReceived` (`com.tapwithus.sdk.xr.XRAirGesture`): per-finger click, drag, drop, fist begin/end, and swipe. The SDK debounce-filters the raw stream and latches holds automatically. A latched hold is released only after 100 ms of consecutive idle. Processed swipes are at least 300 ms apart. Prefer this callback for UI actions. The raw callback still fires for the same packets.
 
 ## Callbacks
 

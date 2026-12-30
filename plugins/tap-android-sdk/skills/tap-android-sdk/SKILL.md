@@ -85,7 +85,7 @@ default void onImuMotionInputReceived(String tapIdentifier, ImuMotionPacket pack
 default void onTapStandbyStateChanged(String tapIdentifier, boolean standby);
 ```
 
-`onAirMouseInputReceived` is the raw characteristic value. Prefer `onXRAirGestureReceived` for pinches, drags, swipes, and fists. The SDK applies this filtering automatically. It runs each packet through `GesturePostprocessor` (framed protocol) or `XRGesturesMain` (classic protocol, and some framed-protocol devices, after mapping the new class indexes onto the classic XR states). A latched hold is released only after 150 ms of consecutive idle. Processed swipes are at least 300 ms apart. The raw callback still fires for the same packets. Use `onAirMouseInputReceived` when the app needs the original codes.
+`onAirMouseInputReceived` is the raw characteristic value. Prefer `onXRAirGestureReceived` for pinches, drags, swipes, and fists. The SDK applies this filtering automatically. It runs each packet through `GesturePostprocessor` (framed protocol) or `XRGesturesMain` (classic protocol, and some framed-protocol devices, after mapping the new class indexes onto the classic XR states). A latched hold is released only after 100 ms of consecutive idle. Processed swipes are at least 300 ms apart. The raw callback still fires for the same packets. Use `onAirMouseInputReceived` when the app needs the original codes.
 
 ### Decoding tap input
 

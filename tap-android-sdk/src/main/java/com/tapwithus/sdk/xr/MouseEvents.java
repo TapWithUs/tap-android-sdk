@@ -15,7 +15,7 @@ final class MouseEvents {
         void mouseEventsAction(MouseEventsAction action);
     }
 
-    static final long HOLD_RELEASE_MS = 150;
+    static final long HOLD_RELEASE_MS = 100;
 
     private XRGestureState prevGesture = XRGestureState.NONE;
     private int gestureDuration;

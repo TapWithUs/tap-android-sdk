@@ -108,10 +108,10 @@ Prefer this callback for UI: it debounce-filters the stream and latches holds. D
 
 On the framed protocol, `GesturePostprocessor` uses wall-clock time:
 
-- A latched hold stays latched through a short idle dropout. The hold is released only after consecutive `NONE` / idle frames have lasted at least 150 ms. Any non-idle frame in that window cancels the release. The processor keeps emitting the held state while it waits. The 200 ms cooldown starts after the confirmed release.
+- A latched hold stays latched through a short idle dropout. The hold is released only after consecutive `NONE` / idle frames have lasted at least 100 ms. Any non-idle frame in that window cancels the release. The processor keeps emitting the held state while it waits. The 200 ms cooldown starts after the confirmed release.
 - No two processed swipes, of any direction, are emitted within 300 ms of the previously emitted swipe. Swipes inside that window are suppressed. A swipe does not need an idle frame before it.
 
-The legacy processor `XRGesturesMain` feeds the same callback. It uses the same 150 ms hold-release rule for pinch and fist. It does not emit processed swipe events.
+The legacy processor `XRGesturesMain` feeds the same callback. It uses the same 100 ms hold-release rule for pinch and fist. It does not emit processed swipe events.
 
 To receive the original codes, use `onAirMouseInputReceived`. That raw callback still fires for the same packets. Use one callback or the other for a given action.
 

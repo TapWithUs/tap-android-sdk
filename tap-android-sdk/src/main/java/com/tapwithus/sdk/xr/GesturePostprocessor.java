@@ -33,7 +33,7 @@ public final class GesturePostprocessor {
             "AB_HOLD", "AC_HOLD", "AD_HOLD", "AE_HOLD", "FIST_HOLD"));
     private static final double WINDOW_MS = 300.0;
     static final long COOLDOWN_MS = 200;
-    static final long HOLD_RELEASE_MS = 150;
+    static final long HOLD_RELEASE_MS = 100;
     static final long SWIPE_LOCKOUT_MS = 300;
     private static final int NONE = 100;
 
