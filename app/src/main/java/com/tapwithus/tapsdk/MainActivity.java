@@ -127,7 +127,7 @@ public class MainActivity extends AppCompatActivity {
 //
 
 
-        sdk.vibrate(item.tapIdentifier, new int[] { 500,100,500});
+        sdk.vibrate(item.tapIdentifier, new int[] { 100 });
         askModeDialog(item.tapIdentifier);
 
 
