@@ -17,7 +17,7 @@ Entry point: `com.tapwithus.sdk.TapSdk`. Published as `io.github.tapwithus:tap-a
 
 Current TapXR developer firmware reports the full gesture set: taps, thumb swipes, pinches with hold, fist with hold.
 
-Task skills (connect, taps, air gestures, motion, knob, D-Pad, full apps) live next to this file under `plugins/tap-android-sdk/skills/`. Start with `tap-android-getting-started`. This file is the method-level reference.
+Task skills (connect, taps, air gestures, motion, knob, D-Pad, standby, full apps) live next to this file under `plugins/tap-android-sdk/skills/`. Start with `tap-android-getting-started`. This file is the method-level reference.
 
 ## Required order
 
@@ -85,7 +85,7 @@ default void onImuMotionInputReceived(String tapIdentifier, ImuMotionPacket pack
 default void onTapStandbyStateChanged(String tapIdentifier, boolean standby);
 ```
 
-`onAirMouseInputReceived` is the raw characteristic value. Prefer `onXRAirGestureReceived` for pinches, drags, swipes, and fists. The SDK runs each packet through `GesturePostprocessor` (framed protocol, hardware other than 4.x.x) or `XRGesturesMain` (classic protocol, and framed-protocol hardware 4.x.x, after mapping the new class indexes onto the classic XR states).
+`onAirMouseInputReceived` is the raw characteristic value. Prefer `onXRAirGestureReceived` for pinches, drags, swipes, and fists. The SDK applies this filtering automatically. It runs each packet through `GesturePostprocessor` (framed protocol) or `XRGesturesMain` (classic protocol, and some framed-protocol devices, after mapping the new class indexes onto the classic XR states). The raw callback still fires for the same packets. Use `onAirMouseInputReceived` when the app needs the original codes.
 
 ### Decoding tap input
 
@@ -124,7 +124,7 @@ HID availability: `startTextMode` and the HID modes work only on the standard fi
 ```java
 Set<String> taps = sdk.getConnectedTaps();
 Tap tap = sdk.getCachedTap(tapIdentifier);         // name, battery, fw/hw version
-sdk.vibrate(tapIdentifier, new int[]{500, 100, 500}); // haptic ms: on,pause,on,...max 18
+sdk.vibrate(tapIdentifier, new int[]{100}); // haptic ms: on[,pause,on,...] max 18. See Haptics in tap-android-build-an-app
 sdk.writeName(tapIdentifier, "MyTap");
 sdk.enableDebug();                                 // verbose LogCat
 sdk.close();                                       // release BT resources
@@ -143,7 +143,7 @@ sdk.setDefaultXRState(TapXRState.tapping(), /* applyImmediate */ true);
 
 Current TapXR developer firmware and TapBand use a framed BLE protocol. `TapSdk` detects it after connect — the callbacks and mode APIs above work unchanged. Check with `sdk.isV2Tap(tapIdentifier)`.
 
-Raw class indexes still arrive in `onAirMouseInputReceived` (`UnifiedAirGesture`, codes 100–114). Processed gestures arrive in `onXRAirGestureReceived` as `com.tapwithus.sdk.xr.XRAirGesture` (`CLICK_INDEX`, `DRAG_INDEX`, `DROP`, `FIST_BEGIN`/`FIST_END`, swipes, and so on). Hardware 4.x.x framed Taps are converted from the new indexes (AB=105 … FIST=109) to the classic XR states before `XRGesturesMain`.
+Raw class indexes still arrive in `onAirMouseInputReceived` (`UnifiedAirGesture`, codes 100–114). Processed gestures arrive in `onXRAirGestureReceived` as `com.tapwithus.sdk.xr.XRAirGesture` (`CLICK_INDEX`, `DRAG_INDEX`, `DROP`, `FIST_BEGIN`/`FIST_END`, swipes, and so on). Some framed-protocol Taps are converted from the new indexes (AB=105 … FIST=109) to the classic XR states before `XRGesturesMain`.
 
 Framed-protocol configuration (all `get*` reply async on `TapV2Callback`; value is `null` on 2s timeout; calling on classic firmware raises error `TapSdk.ERR_V2_NOT_SUPPORTED` = 103):
 
@@ -155,6 +155,10 @@ sdk.setImuSensitivity(id, /*gyro 0-5*/ 3, /*accel 0-4*/ 2);
 sdk.setStandbyState(id, true);
 sdk.sendKeepAlive(id); // sent automatically every 10s anyway
 ```
+
+Standby behavior, `STANDBY_GESTURE_DETECTION`, and wake: `tap-android-standby`. On wake the device restores its settings.
+
+Read the Haptics section in `tap-android-build-an-app`, and get the human's approval for the haptics plan before wiring it in.
 
 ## Pitfalls
 
@@ -169,6 +173,6 @@ sdk.sendKeepAlive(id); // sent automatically every 10s anyway
 ## Additional resources
 
 - Full API listing and data-type details: [reference.md](reference.md)
-- Task skills: `tap-android-getting-started`, `tap-android-tapping`, `tap-android-vision-models`, `tap-android-imu-motion`, `tap-android-raw-sensors`, `tap-android-knob`, `tap-android-dpad`, `tap-android-build-an-app`
+- Task skills: `tap-android-getting-started`, `tap-android-tapping`, `tap-android-vision-models`, `tap-android-imu-motion`, `tap-android-raw-sensors`, `tap-android-knob`, `tap-android-dpad`, `tap-android-standby`, `tap-android-build-an-app`
 - Working example: the `app` module (`app/src/main/java/com/tapwithus/tapsdk/MainActivity.java`)
 - Project README covers the same ground with more prose: `README.md`

@@ -78,12 +78,15 @@ If a single and a double must not both fire, delay the single action ~350 ms and
 
 ## Haptic feedback
 
+Read the Haptics section in `tap-android-build-an-app`, and get the human's approval for the haptics plan before wiring it in.
+
+Propose one 100 ms vibration for each tap that triggers an action. For double taps, vibrate once for the double tap, not for both taps separately. For frequent typing-style taps, propose no haptics for individual taps.
+
 ```java
-sdk.vibrate(tapIdentifier, new int[]{80});
-sdk.vibrate(tapIdentifier, new int[]{100, 100, 100}); // on, pause, on
+sdk.vibrate(tapIdentifier, new int[]{100});
 ```
 
-Values are on/off durations in milliseconds, clamped to 10–2500. Up to 18 values. The SDK scales them to 10 ms units on the wire. `vibrate` is safe to call from the callback thread.
+Values are on/off durations in milliseconds, clamped to 10–2500. Up to 18 values. The SDK scales them to 10 ms units on the wire. `vibrate` is safe to call from the callback thread. Do not add settings to turn individual haptics on or off.
 
 ## Shift and switch
 

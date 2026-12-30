@@ -69,6 +69,10 @@ Turn raw mode off with `setFeature(id, DeviceFeature.RAW_IMU_DATA, false)` or `s
 
 Append samples to an `ArrayDeque` or a single-thread executor from the callback. Write CSV off that callback. Columns that stay unambiguous: `timestamp`, `type` (`device` or `imu`), then x, y, z per point. Ask the user how long to record. There is no sample script in the SDK; the callback above is the whole integration.
 
+Do not vibrate during sensor streaming. If the app later adds haptics, read the Haptics section in `tap-android-build-an-app`, and get the human's approval for the haptics plan before wiring it in.
+
+Standby on the framed protocol: `tap-android-standby`. Raw IMU data keeps streaming in standby if `RAW_IMU_DATA` is enabled.
+
 ## Docs in this repo
 
 - Field list: `tap-android-sdk` skill, `reference.md`

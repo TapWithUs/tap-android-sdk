@@ -55,9 +55,9 @@ sdk.getVisionSensorOpMode(id, (identifier, opMode) -> { });
 
 Controller mode on connect enables `MODEL_DETECTION` but leaves the vision model unset (`TapXRState.none()` is the default). If taps never arrive on framed firmware, call `startXRTappingState`.
 
-## Raw detections (all Tap SDKs)
+## Raw detections
 
-Every Tap SDK delivers **raw** gesture detections from the sensor. On Android they arrive on `onAirMouseInputReceived`. Decode with `UnifiedAirGesture.fromCode(data.gesture.getInt())`. **Gate on `sdk.isV2Tap(id)` first** — codes 100–102 also exist on classic TapXR packets (`XR_AIR_GESTURE_NONE` / `THUMB_INDEX` / `THUMB_MIDDLE`) and must not be read as `UnifiedAirGesture`.
+The Android SDK delivers **raw** gesture detections from the sensor on `onAirMouseInputReceived`. Decode with `UnifiedAirGesture.fromCode(data.gesture.getInt())`. **Gate on `sdk.isV2Tap(id)` first** — codes 100–102 also exist on classic TapXR packets (`XR_AIR_GESTURE_NONE` / `THUMB_INDEX` / `THUMB_MIDDLE`) and must not be read as `UnifiedAirGesture`.
 
 Letters: A = thumb, B = index, C = middle, D = ring, E = pinky. "AB" = thumb touches index (pinch).
 
@@ -102,9 +102,11 @@ In `STREAM` mode the same code repeats many times per second. Act when the code 
 
 ## Processed layer (Android)
 
-Android also runs the raw stream through `GesturePostprocessor` (framed protocol) or `XRGesturesMain` (classic protocol, and framed-protocol hardware 4.x.x). The result is `onXRAirGestureReceived(id, XRAirGesture)`.
+The SDK filters air gestures automatically. It runs the raw stream through `GesturePostprocessor` (framed protocol) or `XRGesturesMain` (classic protocol, and some framed-protocol devices). The result is `onXRAirGestureReceived(id, XRAirGesture)`. There is no extra app-side filter to turn on.
 
-Prefer this callback for UI: it debounce-filters the stream and latches holds.
+Prefer this callback for UI: it debounce-filters the stream and latches holds. Do not filter these events a second time.
+
+To receive the original codes, use `onAirMouseInputReceived`. That raw callback still fires for the same packets. Use one callback or the other for a given action.
 
 | `XRAirGesture` | Meaning |
 |----------------|---------|
@@ -146,6 +148,8 @@ override fun onXRAirGestureReceived(id: String, gesture: XRAirGesture) {
 
 `onXRAirGestureReceived` is a default method on `TapListener`. You can override it without touching the other callbacks. Raw `onAirMouseInputReceived` still fires for the same packets.
 
+Read the Haptics section in `tap-android-build-an-app`, and get the human's approval for the haptics plan before wiring it in. Propose one 100 ms vibration when a swipe, fist, or mode switch is registered, unless another skill already gives that event a haptic. Propose haptics for entering or leaving standby only if the app needs it.
+
 ## Switch models from a gesture
 
 Fist-hold switches to tapping. All-five-finger tap (31) switches back. Do the mode write off the hot path if you also update UI; `setVisionSensorModel` itself only queues a BLE write.
@@ -160,7 +164,7 @@ sdk.startXRAirMouseState(id);
 
 ## Standby
 
-`DeviceFeature.STANDBY_GESTURE_DETECTION` lets the user put the device in standby with a gesture. `onTapStandbyStateChanged(id, standby)` reports changes. `sdk.setStandbyState(id, false)` wakes it. `sdk.getStandbyState(id, callback)` reads it (null on timeout). After standby, send the input mode / XR state again if events stop (`startXRTappingState` or `startXRAirMouseState`).
+Standby is in `tap-android-standby`. Keep the feature name `DeviceFeature.STANDBY_GESTURE_DETECTION`. On wake, the device restores the last operating mode and model.
 
 ## Classic-protocol air gestures
 

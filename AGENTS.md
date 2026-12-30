@@ -37,9 +37,9 @@ sdk.registerTapListener(listener);                // 2. register before events a
 
 ## Raw gestures and the Android processed layer
 
-Every Tap SDK delivers **raw** gesture detections from the sensor on `onAirMouseInputReceived`. Decode framed-protocol codes with `UnifiedAirGesture.fromCode(...)` (100–114): swipes, pinches `AB`/`AC`/`AD`/`AE`, fist, and `_HOLD` variants. Gate on `sdk.isV2Tap(id)` before that decode — codes 100–102 also exist on classic TapXR packets.
+The Android SDK delivers **raw** gesture detections from the sensor on `onAirMouseInputReceived`. Decode framed-protocol codes with `UnifiedAirGesture.fromCode(...)` (100–114): swipes, pinches `AB`/`AC`/`AD`/`AE`, fist, and `_HOLD` variants. Gate on `sdk.isV2Tap(id)` before that decode — codes 100–102 also exist on classic TapXR packets.
 
-Android also emits a **processed** air-gesture stream on `onXRAirGestureReceived` (`com.tapwithus.sdk.xr.XRAirGesture`): per-finger click, drag, drop, fist begin/end, and swipe. The SDK debounce-filters the raw stream and latches holds. Prefer this callback for UI actions. Keep the raw callback when you need the same events other SDKs see.
+The SDK also emits a **processed** air-gesture stream on `onXRAirGestureReceived` (`com.tapwithus.sdk.xr.XRAirGesture`): per-finger click, drag, drop, fist begin/end, and swipe. The SDK debounce-filters the raw stream and latches holds automatically. Prefer this callback for UI actions. The raw callback still fires for the same packets.
 
 ## Callbacks
 
@@ -87,6 +87,7 @@ Callbacks are not guaranteed to be on the main thread. Keep them short. Post UI 
 | `tap-android-raw-sensors` | raw accelerometer / gyro, sensitivity |
 | `tap-android-knob` | pinch-hold + twist to change a value (framed protocol) |
 | `tap-android-dpad` | swipes, pinch select, hold to rotate or drag (framed protocol) |
+| `tap-android-standby` | standby, wake, and `STANDBY_GESTURE_DETECTION` (framed protocol) |
 | `tap-android-build-an-app` | complete Android apps: listener, main thread, connection status |
 | `tap-android-sdk` | method-by-method API reference |
 

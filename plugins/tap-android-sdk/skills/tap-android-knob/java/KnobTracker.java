@@ -4,8 +4,12 @@ package com.tapwithus.tapsdk.sample;
  * Pinch-hold + wrist roll → knob steps. No Android or Tap SDK imports.
  * Drop this class into the app. Feed UnifiedAirGesture codes and ImuMotionPacket.roll.
  *
+ * Clockwise rotation is a negative change in roll. Counterclockwise rotation is a
+ * positive change in roll. This applies to both left and right hands.
+ * By default, clockwise increases the value (clockwiseIncreases = true).
+ *
  * onGesture(code) → "start", "release", or null
- * onRoll(roll)    → signed steps (0 when idle)
+ * onRoll(roll)    → signed steps (0 when idle). Add the returned steps to the value.
  * active          → knob index 0–3 while a pinch is held, else null
  */
 public final class KnobTracker {
@@ -14,6 +18,8 @@ public final class KnobTracker {
 
     private final double stepDeg;
     private final int releaseAfter;
+    /** When true (default), clockwise increases the value. */
+    public final boolean clockwiseIncreases;
 
     /** Knob index 0–3 (AB, AC, AD, AE), or null when idle. */
     public Integer active;
@@ -21,13 +27,18 @@ public final class KnobTracker {
     private Double anchor;
     private int noneCount;
 
-    public KnobTracker(double stepDeg, int releaseAfter) {
+    public KnobTracker(double stepDeg, int releaseAfter, boolean clockwiseIncreases) {
         this.stepDeg = stepDeg;
         this.releaseAfter = releaseAfter;
+        this.clockwiseIncreases = clockwiseIncreases;
+    }
+
+    public KnobTracker(double stepDeg, int releaseAfter) {
+        this(stepDeg, releaseAfter, true);
     }
 
     public KnobTracker() {
-        this(1.0, 4);
+        this(2.0, 4, true);
     }
 
     /** Shortest signed angle, so crossing +/-180 does not jump. */
@@ -62,6 +73,11 @@ public final class KnobTracker {
         return "start";
     }
 
+    /**
+     * Signed steps from the grab-time roll. The anchor follows the raw roll
+     * change. When clockwiseIncreases is true, the returned steps are negated
+     * so a clockwise (negative) roll delta increases the value.
+     */
     public int onRoll(double roll) {
         if (active == null) {
             return 0;
@@ -74,7 +90,7 @@ public final class KnobTracker {
         if (steps != 0) {
             anchor = wrapDegrees(anchor + steps * stepDeg);
         }
-        return steps;
+        return clockwiseIncreases ? -steps : steps;
     }
 
     /** AB_HOLD..AE_HOLD (110–113) → 0–3. */

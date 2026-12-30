@@ -457,7 +457,7 @@ default void onImuMotionInputReceived(@NonNull String tapIdentifier, @NonNull Im
 }
 ```
 
-All `get*` calls reply asynchronously on a `TapV2Callback`; if the device doesn't answer within 2 seconds the callback fires with a `null` value. Calling a framed-protocol API on classic firmware reports error `TapSdk.ERR_V2_NOT_SUPPORTED` (103) via `onError`. After standby, send the input mode / XR state again if events stop (`startXRTappingState` or `startXRAirMouseState`).
+All `get*` calls reply asynchronously on a `TapV2Callback`; if the device doesn't answer within 2 seconds the callback fires with a `null` value. Calling a framed-protocol API on classic firmware reports error `TapSdk.ERR_V2_NOT_SUPPORTED` (103) via `onError`. On wake from standby, the device restores the IMU settings, detectors, feature flags, and the last operating mode and model. The app does not need to send the input mode or XR state again. See the `tap-android-standby` skill.
 
 Example app
 ===========
@@ -516,7 +516,8 @@ curl -sL https://raw.githubusercontent.com/TapWithUs/tap-android-sdk/master/inst
 - **tap-android-raw-sensors**: raw accelerometer and gyro streams, sensitivity
 - **tap-android-knob**: hold a pinch and twist to turn a value up or down (framed protocol)
 - **tap-android-dpad**: swipe for directions, pinch to select, hold to rotate or drag (framed protocol)
-- **tap-android-build-an-app**: turn Tap events into an Android app (main thread, connection status, lifecycle)
+- **tap-android-standby**: standby, wake, and `STANDBY_GESTURE_DETECTION` (framed protocol)
+- **tap-android-build-an-app**: turn Tap events into an Android app (main thread, connection status, lifecycle, haptics plan)
 - **tap-android-sdk**: method-by-method API reference
 
 Skill source: [`plugins/tap-android-sdk/skills`](plugins/tap-android-sdk/skills).

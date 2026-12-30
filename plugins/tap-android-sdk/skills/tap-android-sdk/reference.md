@@ -80,7 +80,7 @@ Query helpers: `isTapInAirMouseState(String)`, `isAnyTapInAirGestureState()`,
 
 | Method | Purpose |
 |---|---|
-| `void vibrate(String tapIdentifier, int[] durations)` | Haptics; alternating on/pause durations in ms, max 18 elements, each clamped to 10–2500 |
+| `void vibrate(String tapIdentifier, int[] durations)` | Haptics; alternating on/pause durations in ms, max 18 elements, each clamped to 10–2500. Recommended durations and the approval step are in `tap-android-build-an-app` (Haptics). |
 | `void writeName(String tapIdentifier, String name)` | Rename device |
 | `void requestShiftSwitchState(String tapIdentifier)` | Ask for current shift/switch state (classic protocol) |
 | `void requestTap(String tapIdentifier, byte combination)` | Simulate a tap (classic protocol) |
@@ -132,7 +132,7 @@ Notes:
 - `onTapInputReceived`: `data` is 1–31 finger bitmask (LSB=thumb), `repeatData` 1/2/3 = single/double/triple (framed protocol always 1).
 - `onTapChangedState`: fired when an air-mouse packet's gesture is 20. `state` is `AirMousePacket.state` (the device byte). The SDK treats `state == 1` as air-mouse and then suppresses `onTapInputReceived`. Do not compare this value to `TapXRState` constants (`AIR_MOUSE` there is 4).
 - `onAirMouseInputReceived`: raw air-gesture packet. Gate `UnifiedAirGesture.fromCode` on `sdk.isV2Tap(id)` — codes 100–102 also exist on classic TapXR packets.
-- `onXRAirGestureReceived`: the same stream after `GesturePostprocessor` (framed protocol, except hardware 4.x.x) or `XRGesturesMain` (classic protocol, and framed-protocol hardware 4.x.x). Hardware 4.x.x maps new class indexes to classic states first: none 100→100, AB 105→101, AC 106→102, AD 107→103, AE 108→104, FIST 109→105.
+- `onXRAirGestureReceived`: the same stream after automatic filtering by `GesturePostprocessor` (framed protocol) or `XRGesturesMain` (classic protocol, and some framed-protocol devices). Those devices map new class indexes to classic states first: none 100→100, AB 105→101, AC 106→102, AD 107→103, AE 108→104, FIST 109→105. The raw `onAirMouseInputReceived` callback still fires for the same packets.
 
 ## Data classes
 
@@ -203,6 +203,7 @@ void getImuSensitivity(String id, TapV2Callback<ImuSensitivity> cb);
 
 void setStandbyState(String id, boolean standby);
 void getStandbyState(String id, TapV2Callback<Boolean> cb);
+// Standby behavior: see tap-android-standby. Feature name: STANDBY_GESTURE_DETECTION.
 
 void sendKeepAlive(String id); // automatic every 10s; manual send optional
 ```
